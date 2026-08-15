@@ -22,5 +22,8 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Vercel
+.vercel/
+
 # Logs
 *.log

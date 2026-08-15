@@ -17,7 +17,11 @@ CORS(app, supports_credentials=True)
 # ══════════════════════════════════════════════
 # SIMPLE USER AUTHENTICATION (JSON file storage)
 # ══════════════════════════════════════════════
-USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
+# On Vercel, the filesystem is read-only except /tmp — use /tmp for ephemeral storage
+if os.environ.get("VERCEL"):
+    USERS_FILE = "/tmp/users.json"
+else:
+    USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
 
 
 def _load_users():
