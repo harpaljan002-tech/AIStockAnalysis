@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Research & Portfolio Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Sliding Ticker Band (Live Data) -->
+  <div class="ticker-wrap">
+    <div class="ticker" id="live-ticker-band">
+      <div class="ticker__item">Loading live market data...</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-container">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AI Stock Analysis</h1>
+          <span class="badge badge-beta">Live Market Data</span>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <button class="nav-link" data-tab="portfolio">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          My Portfolio
+        </button>
+        <button class="nav-link active" data-tab="research">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          Stock Research
+        </button>
+        <button class="nav-link" data-tab="multibagger">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+          Multibagger
+        </button>
+      </nav>
+      <div class="header-actions">
+        <div id="auth-guest" class="auth-guest">
+          <button class="btn btn-secondary pf-mini-btn" id="btn-open-login">👤 Login</button>
+        </div>
+        <div id="auth-user" class="auth-user hidden">
+          <span id="auth-user-name" class="auth-user-name"></span>
+          <button class="btn btn-secondary pf-mini-btn" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login / Register Modal -->
+  <div class="modal-overlay hidden" id="auth-modal-overlay">
+    <div class="modal-box card-glow" id="auth-modal-box">
+      <button class="modal-close" id="auth-modal-close">&times;</button>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">Login</button>
+        <button class="auth-tab" data-auth-tab="register">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-panel active" id="auth-panel-login">
+        <div class="form-group">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" class="form-control" placeholder="Enter your username" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="Enter your password" autocomplete="current-password">
+        </div>
+        <div class="auth-error hidden" id="login-error"></div>
+        <button class="btn btn-accent btn-full" id="btn-login-submit">
+          <span class="btn-text">🔐 Login</span>
+          <div class="spinner hidden"></div>
+        </button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="auth-panel" id="auth-panel-register">
+        <div class="form-group">
+          <label for="register-name">Full Name</label>
+          <input type="text" id="register-name" class="form-control" placeholder="e.g. Harpal Singh" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="register-username">Username</label>
+          <input type="text" id="register-username" class="form-control" placeholder="Choose a username" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="register-password">Password</label>
+          <input type="password" id="register-password" class="form-control" placeholder="At least 4 characters" autocomplete="new-password">
+        </div>
+        <div class="auth-error hidden" id="register-error"></div>
+        <button class="btn btn-accent btn-full" id="btn-register-submit">
+          <span class="btn-text">✨ Create Account</span>
+          <div class="spinner hidden"></div>
+        </button>
+      </div>
+
+      <p class="auth-disclaimer">Educational demo app — do not use real-world passwords. Data is stored locally on the backend server.</p>
+    </div>
+  </div>
+
+  <!-- Compliance Banner -->
+
+  <section class="compliance-banner">
+    <div class="container banner-flex">
+      <div class="banner-icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </div>
+      <div class="banner-content">
+        <strong>Regulatory Compliance Notice:</strong> This platform is for educational and informational purposes only. All figures shown are sourced live from market data providers. Nothing on this site constitutes personalized financial advice — please consult a licensed financial advisor before investing.
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="container app-content">
+
+    <!-- TAB: STOCK RESEARCH (merged Overview / Value / Compare / News / Technical / Asset Ideas) -->
+    <div id="tab-research" class="tab-panel active">
+      <div class="panel-header">
+        <h2>🔍 Stock Research</h2>
+        <p>Search any stock to view live fundamentals, valuation, technical charts, news sentiment, and comparison tools — all backed by real-time market data.</p>
+      </div>
+
+      <!-- Ticker search bar (drives Overview / Value / News / Technical) -->
+      <div class="card-glow" style="padding:20px;margin-bottom:20px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div class="form-group" style="margin-bottom:0;flex:1;min-width:220px;">
+          <label for="research-ticker">Stock Ticker</label>
+          <input type="text" id="research-ticker" class="form-control" value="AAPL" list="india-stocks" placeholder="e.g. RELIANCE.NS, AAPL">
+        </div>
+        <button class="btn btn-accent" id="btn-research-load">
+          <span class="btn-text">🔍 Load Stock Data</span>
+          <div class="spinner hidden"></div>
+        </button>
+        <span id="research-status" style="color:#64748b;font-size:13px;"></span>
+      </div>
+
+      <!-- Sub-tabs -->
+      <div class="result-tabs" id="research-subtabs">
+        <button class="res-tab active" data-research-tab="overview">Overview & Fundamentals</button>
+        <button class="res-tab" data-research-tab="value">Value Investing</button>
+        <button class="res-tab" data-research-tab="technical">Technical Chart</button>
+        <button class="res-tab" data-research-tab="news">News & Sentiment</button>
+        <button class="res-tab" data-research-tab="compare">Compare Stocks</button>
+        <button class="res-tab" data-research-tab="ideas">Asset Ideas</button>
+      </div>
+
+      <!-- OVERVIEW & FUNDAMENTALS -->
+      <div id="research-tab-overview" class="res-content active" style="margin-top:16px;">
+        <!-- BUY / HOLD / SELL Recommendation Banner (deterministic, computed server-side) -->
+        <div id="research-recommendation-banner" class="card-glow" style="padding:16px 20px;margin-bottom:16px;display:none;"></div>
+
+        <!-- Historical Chart Since Listing -->
+        <div class="card-glow chart-card" style="margin-bottom:16px;">
+          <div class="chart-header">
+            <div class="chart-title-group">
+              <span class="chart-title" id="listing-chart-title">Historical Price — Since Listing</span>
+              <span class="chart-subtitle">Full trading history sourced live from Yahoo Finance</span>
+            </div>
+          </div>
+          <div class="canvas-container">
+            <canvas id="listing-history-chart" width="800" height="300"></canvas>
+          </div>
+        </div>
+
+        <div class="ai-report-output" id="research-overview-container">
+          <div class="placeholder-report">
+            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="pulse-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <h4>Enter a ticker above and click "Load Stock Data"</h4>
+            <p>Live fundamentals, valuation ratios, shareholding pattern, and block deals will be displayed here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- VALUE INVESTING -->
+      <div id="research-tab-value" class="res-content" style="margin-top:16px;">
+        <div class="ai-report-output" id="research-value-container">
+          <div class="placeholder-report">
+            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="pulse-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <h4>Value-Investing View</h4>
+            <p>Economic moat, management quality, and intrinsic value inputs based on live data will appear here after loading a stock.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TECHNICAL CHART (merged Algo Strategy Hub) -->
+      <div id="research-tab-technical" class="res-content" style="margin-top:16px;">
+        <div class="algo-layout">
+          <!-- Sidebar controls -->
+          <div class="algo-sidebar card-glow">
+            <h3>Indicator Selection</h3>
+            <div class="strategy-card-list" id="algo-strategy-grid">
+              <!-- Populated dynamically by app.js -->
+            </div>
+            <!-- Strategy details container -->
+            <div class="strategy-details-sidebar" id="strategy-details-box">
+              <h4 id="strategy-name">EMA Crossover</h4>
+              <span class="badge badge-category" id="strategy-category">Trend-Following</span>
+              <p id="strategy-desc">Loading details...</p>
+              <div class="formula-box">
+                <strong>Core Logic Formula:</strong>
+                <code id="strategy-formula">EMA(9) > EMA(21) = Buy</code>
+              </div>
+            </div>
+          </div>
+
+          <!-- Strategy Visualizer Chart & Explainer -->
+          <div class="algo-main-panel">
+            <div class="chart-card card-glow">
+              <div class="chart-header">
+                <div class="chart-title-group">
+                  <span class="chart-title" id="chart-symbol-title">AAPL Historical Close (30 Days)</span>
+                  <span class="chart-subtitle">Simulated Backtest Signals — Educational Only</span>
+                </div>
+                <div class="legend" id="chart-legend">
+                  <!-- Dynamic legend -->
+                </div>
+              </div>
+              <div class="canvas-container">
+                <canvas id="strategy-chart" width="800" height="380"></canvas>
+              </div>
+            </div>
+
+            <!-- Quantitative Explanation Output -->
+            <div class="quant-explainer card-glow">
+              <h3>How This Indicator Works</h3>
+              <div class="explainer-content" id="algo-explainer-report">
+                <!-- Assembled dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEWS & SENTIMENT -->
+      <div id="research-tab-news" class="res-content" style="margin-top:16px;">
+        <div class="ai-report-output" id="research-news-container">
+          <div class="placeholder-report">
+            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="pulse-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <h4>Latest News & Headlines</h4>
+            <p>Load a stock above to view its most recent news headlines and market context.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPARE STOCKS -->
+      <div id="research-tab-compare" class="res-content" style="margin-top:16px;">
+        <div class="card-glow" style="padding:20px;margin-bottom:16px;">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Add Any Stock to Compare</label>
+            <div style="display:flex;gap:10px;align-items:flex-end;">
+              <input type="text" id="compare-add-ticker" class="form-control" list="india-stocks" placeholder="e.g. INFY.NS, MSFT" style="flex:1;">
+              <button class="btn btn-secondary" id="btn-compare-add-ticker" style="white-space:nowrap;">➕ Add to List</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label>Select Stocks to Compare (Min 2)</label>
+            <div class="checkbox-group" id="compare-checkbox-group">
+              <label class="checkbox-label"><input type="checkbox" class="compare-check" value="RELIANCE.NS" checked> RELIANCE.NS</label>
+              <label class="checkbox-label"><input type="checkbox" class="compare-check" value="HDFCBANK" checked> HDFCBANK</label>
+              <label class="checkbox-label"><input type="checkbox" class="compare-check" value="SBIN"> SBIN</label>
+              <label class="checkbox-label"><input type="checkbox" class="compare-check" value="TCS.NS"> TCS.NS</label>
+              <label class="checkbox-label"><input type="checkbox" class="compare-check" value="AAPL"> AAPL</label>
+            </div>
+          </div>
+          <button class="btn btn-accent" id="btn-research-compare">
+            <span class="btn-text">📊 Compare Selected Stocks</span>
+            <div class="spinner hidden"></div>
+          </button>
+        </div>
+        <div class="ai-report-output" id="research-compare-container">
+          <div class="placeholder-report">
+            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="pulse-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <h4>Select at least 2 stocks and click "Compare"</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASSET IDEAS (light Portfolio Recommendation helper) -->
+      <div id="research-tab-ideas" class="res-content" style="margin-top:16px;">
+        <div class="card-glow" style="padding:20px;margin-bottom:16px;">
+          <div class="portfolio-inputs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="idea-risk">Risk Profile</label>
+              <select id="idea-risk" class="form-control">
+                <option value="low">Low Risk / Income Focused</option>
+                <option value="medium" selected>Medium Risk / Balanced</option>
+                <option value="high">High Risk / Aggressive Growth</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="idea-horizon">Investment Horizon (Years)</label>
+              <input type="number" id="idea-horizon" class="form-control" value="5" min="1" max="40">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="idea-amount">Investment Budget (₹)</label>
+              <input type="text" id="idea-amount" class="form-control" value="10,000">
+            </div>
+          </div>
+          <button class="btn btn-accent" id="btn-research-ideas" style="margin-top:16px;">
+            <span class="btn-text">💡 Get Asset Ideas</span>
+            <div class="spinner hidden"></div>
+          </button>
+        </div>
+        <div class="ai-report-output" id="research-ideas-container">
+          <div class="placeholder-report">
+            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="pulse-icon"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            <h4>Get diversification ideas based on your risk profile</h4>
+            <p>This is educational only — not personalized investment advice. Add candidates to your Portfolio watchlist to track them.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: DATA ARCHITECTURE (accessible via footer link only — not in main nav) -->
+    <div id="tab-architecture" class="tab-panel">
+      <div class="panel-header">
+        <h2>Data-Grounded LLM Architecture & Safety</h2>
+        <p>A comprehensive strategy for Zero-Trust AI Design, safety boundaries, prompt evaluation, and quantitative risk mitigation. (Technical/compliance reference — not a trading tool.)</p>
+      </div>
+
+      <!-- Zero-Trust Pipeline & Strengths -->
+      <div class="arch-section-title">
+        <h3>1. Architectural Strategy & Data Grounding</h3>
+      </div>
+      
+      <div class="arch-intro-card card-glow">
+        <p>The system architecture establishes a <strong>Zero-Trust AI Design</strong>, using Large Language Models (LLMs) strictly as reasoning, contextual analysis, and formatting engines rather than primary data stores or calculation tools.</p>
+        
+        <!-- Interactive Horizontal Flowchart -->
+        <div class="pipeline-flow">
+          <div class="flow-node">
+            <span class="node-title">Market / Financial APIs</span>
+            <span class="node-desc">Source Data (Prices, News, SEC Facts)</span>
+          </div>
+          <div class="flow-connect">&rarr;</div>
+          <div class="flow-node highlight-node">
+            <span class="node-title">Data Validation Layer</span>
+            <span class="node-desc">Validates freshness, splits, & missing data</span>
+          </div>
+          <div class="flow-connect">&rarr;</div>
+          <div class="flow-node">
+            <span class="node-title">Canonical Data Contract</span>
+            <span class="node-desc">Standardized JSON context payload</span>
+          </div>
+          <div class="flow-connect">&rarr;</div>
+          <div class="flow-node highlight-node">
+            <span class="node-title">Data-Grounded LLM</span>
+            <span class="node-desc">Analyzes ONLY provided context</span>
+          </div>
+          <div class="flow-connect">&rarr;</div>
+          <div class="flow-node">
+            <span class="node-title">Output Validation Layer</span>
+            <span class="node-desc">Audit logs, schema & disclaimer checks</span>
+          </div>
+          <div class="flow-connect">&rarr;</div>
+          <div class="flow-node final-node">
+            <span class="node-title">User Interface</span>
+            <span class="node-desc">Attributed analysis with timestamps</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-details-grid">
+        <div class="card-glow info-block">
+          <h4>Key Architectural Strengths</h4>
+          <ul>
+            <li><strong>Strict Anti-Hallucination Boundaries:</strong> Prompts restrict the model from using financial metrics, prices, or ratios from pre-training data. It forces an explicit <code>"Data not available"</code> output when requested information is missing from the payload.</li>
+            <li><strong>Pre-LLM Data Hygiene Pipeline:</strong> Data validation (symbol verification, timestamp freshness, unit/currency normalization, and cross-source checks) is offloaded to deterministic backend services before invoking the LLM.</li>
+            <li><strong>Canonical JSON Interface:</strong> Inputs are standardized into a strict contract containing completeness scores, data source attribution, and timestamps.</li>
+          </ul>
+        </div>
+        <div class="card-glow info-block">
+          <h4>Production Recommendations</h4>
+          <ul>
+            <li><strong>Deterministic Math Offloading:</strong> Financial ratios should be computed deterministically. Avoid asking the LLM to divide or compute compound metrics directly. Calculate all metrics in backend code (Python/SQL) and inject them directly into the JSON contract.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Regulatory & Compliance Section -->
+      <div class="arch-section-title">
+        <h3>2. Regulatory, Legal & Compliance Safeguards</h3>
+      </div>
+      <div class="card-glow compliance-block">
+        <p class="warning-text-accent">⚠️ Unlicensed investment advice is regulated heavily by financial authorities (e.g., SEC, SEBI, FCA).</p>
+        <div class="compliance-grid">
+          <div>
+            <h5>Research vs. Advice Framing</h5>
+            <p>Responses are structured around factual evidence classifications (<code>Positive</code>, <code>Neutral</code>, <code>Negative</code>, <code>Insufficient Data</code>) rather than buy/sell/hold directives.</p>
+          </div>
+          <div>
+            <h5>Personalization Restrictions</h5>
+            <p>The system avoids generating personalized investment recommendations or making suitability assertions without formal regulatory onboarding processes.</p>
+          </div>
+          <div>
+            <h5>Mandated Disclaimers & Backend Disclaimer Injection</h5>
+            <p>Standardized disclaimers disclosing the educational nature of the content and the data cutoff timestamp are enforced. <strong>Legal footers are always appended programmatically</strong> in the UI or application API layer.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backtesting & Quantitative Safety -->
+      <div class="arch-section-title">
+        <h3>3. Backtesting & Quantitative Safety</h3>
+      </div>
+      <div class="arch-details-grid">
+        <div class="card-glow info-block">
+          <h4>Key Pitfalls of Quantitative Backtesting</h4>
+          <ol class="pitfalls-list">
+            <li><strong>Look-ahead bias:</strong> Incorporating future information into historical test points.</li>
+            <li><strong>Survivorship bias:</strong> Excluding defunct companies from historical datasets.</li>
+            <li><strong>Data snooping / overfitting:</strong> Generating models overly tuned to historical noise.</li>
+            <li><strong>Transaction costs & Slippage:</strong> Ignoring order execution fees and market impact.</li>
+            <li><strong>Bid/ask spread & Liquidity constraints:</strong> Assuming infinite execution capacity.</li>
+          </ol>
+          <div class="rule-execution-box">
+            <strong>Rule of Execution:</strong> Execution logic, order simulation, and backtesting math must run entirely within specialized quantitative frameworks (e.g., VectorBT, Lean, Backtrader). The LLM should only translate execution logs and performance metrics into readable explanations.
+          </div>
+        </div>
+
+        <div class="card-glow info-block flex-center-column">
+          <h4>Verification Flow</h4>
+          <div class="backtest-flow">
+            <div class="b-step">Research / Training Data</div>
+            <div class="b-arrow">&darr;</div>
+            <div class="b-step">Validation Period</div>
+            <div class="b-arrow">&darr;</div>
+            <div class="b-step highlight-b-step">Out-of-Sample Testing</div>
+            <div class="b-arrow">&darr;</div>
+            <div class="b-step">Paper Trading</div>
+            <div class="b-arrow">&darr;</div>
+            <div class="b-step">Production Consideration</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Sandbox & Audit Checklist -->
+      <div class="arch-section-title">
+        <h3>4. Production Audit & Integration Sandbox</h3>
+      </div>
+      <div class="arch-grid">
+        <div class="code-examples card-glow">
+          <div class="code-selector">
+            <button class="code-tab active" data-code="sec">SEC EDGAR Fetch (Python)</button>
+            <button class="code-tab" data-code="yfinance">yfinance Price Fetch (Python)</button>
+          </div>
+          
+          <div class="code-container arch-code">
+            <pre><code id="arch-code-block" class="language-python"># Select a source tab above to view integration code</code></pre>
+          </div>
+        </div>
+
+        <div class="card-glow checklist-card">
+          <h4>Production Deployment Checklist</h4>
+          <p class="checklist-desc">Ensure these audit safeguards are met before launching public financial AI instances:</p>
+          <div class="interactive-checklist">
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-custom"></span>
+              <div class="check-text">
+                <strong>Audit Logging:</strong> Record User ID, JSON Payload Snapshot, Prompt Version, LLM Seed/Model, and Raw Output.
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-custom"></span>
+              <div class="check-text">
+                <strong>Structured Outputs:</strong> Enforce JSON Schema mode / Pydantic validation for all LLM responses rather than raw markdown.
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-custom"></span>
+              <div class="check-text">
+                <strong>Data Quality Fallback:</strong> Bypass LLM analysis if payload <code>completeness &lt; 0.70</code>, rendering a data grid.
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox">
+              <span class="check-custom"></span>
+              <div class="check-text">
+                <strong>Version Control:</strong> Maintain prompts in repositories alongside unit tests to verify constraint adherence.
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:24px;">
+        <button class="btn btn-secondary" id="btn-back-from-architecture">&larr; Back to App</button>
+      </div>
+
+    </div>
+
+    <!-- TAB: MULTIBAGGER SCREENER -->
+    <div id="tab-multibagger" class="tab-panel">
+      <div class="panel-header">
+        <h2>🚀 Multibagger Stock Screener</h2>
+        <p>AI-powered scan of 30 Indian stocks ranked by multibagger potential using revenue growth, ROE, profit margins, debt levels, and valuation metrics.</p>
+      </div>
+      <div class="card-glow" style="padding:20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <button class="btn btn-accent" id="btn-scan-multibagger" style="min-width:220px;">
+          <span class="btn-text">🔍 Run Multibagger Scan</span>
+          <div class="spinner hidden"></div>
+        </button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="mb-budget" style="font-size:13px;color:#94a3b8;white-space:nowrap;">💰 Investment Budget (₹):</label>
+          <input type="number" id="mb-budget" class="form-control" value="100000" min="1000" step="10000" style="width:140px;">
+        </div>
+        <span id="mb-scan-status" style="color:#64748b;font-size:13px;"></span>
+      </div>
+      <div id="multibagger-results">
+        <div class="placeholder-report" style="text-align:center;padding:40px;">
+          <h4>Click "Run Multibagger Scan" to screen 30 stocks</h4>
+          <p style="color:#64748b;">The scan takes ~30-60 seconds to fetch live data for all stocks from Yahoo Finance.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: MY PORTFOLIO (Broker-style table layout) -->
+    <div id="tab-portfolio" class="tab-panel">
+      <div class="panel-header">
+        <h2>📊 My Portfolio & Watchlist</h2>
+        <p>Track your holdings and watchlist with live prices, broker-style — just like Zerodha Console, Groww, or ICICI Direct. Data is saved locally in your browser.</p>
+      </div>
+
+      <!-- Summary Stat Cards (Zerodha Console style) -->
+      <div class="pf-summary-cards" id="pf-summary-cards">
+        <div class="pf-stat-card">
+          <span class="pf-stat-label">Total Invested</span>
+          <span class="pf-stat-value" id="pf-stat-invested">₹0</span>
+        </div>
+        <div class="pf-stat-card">
+          <span class="pf-stat-label">Current Value</span>
+          <span class="pf-stat-value" id="pf-stat-current">₹0</span>
+        </div>
+        <div class="pf-stat-card">
+          <span class="pf-stat-label">Total P&amp;L</span>
+          <span class="pf-stat-value" id="pf-stat-pnl">₹0</span>
+        </div>
+        <div class="pf-stat-card">
+          <span class="pf-stat-label">Total Return</span>
+          <span class="pf-stat-value" id="pf-stat-pnl-pct">0.00%</span>
+        </div>
+        <div class="pf-stat-card">
+          <span class="pf-stat-label">Holdings</span>
+          <span class="pf-stat-value" id="pf-stat-count">0</span>
+        </div>
+      </div>
+
+      <!-- Toolbar: Profile + Add Stock + Actions -->
+      <div class="pf-toolbar card-glow">
+        <div class="pf-toolbar-row">
+          <div class="pf-profile-inline">
+            <strong id="pf-profile-display" style="color:#06b6d4;font-size:13px;">No profile set</strong>
+            <button class="btn btn-secondary pf-mini-btn" id="pf-edit-profile-btn">👤 Edit Profile</button>
+          </div>
+          <div class="pf-toolbar-actions">
+            <button class="btn btn-accent pf-mini-btn" id="pf-refresh-btn">🔄 Refresh Prices</button>
+            <button class="btn btn-danger pf-mini-btn" id="pf-clear-btn">🗑️ Clear All</button>
+          </div>
+        </div>
+
+        <!-- Add Stock Row -->
+        <div class="pf-add-row">
+          <div class="pf-add-field">
+            <label for="pf-add-ticker">Ticker</label>
+            <input type="text" id="pf-add-ticker" class="form-control" list="india-stocks" placeholder="RELIANCE.NS / AAPL">
+          </div>
+          <div class="pf-add-field pf-add-field-sm">
+            <label for="pf-add-qty">Qty</label>
+            <input type="number" id="pf-add-qty" class="form-control" value="0" min="0">
+          </div>
+          <div class="pf-add-field pf-add-field-sm">
+            <label for="pf-add-buy-price">Buy Price</label>
+            <input type="number" id="pf-add-buy-price" class="form-control" value="0" min="0" step="0.01">
+          </div>
+          <button class="btn btn-accent" id="pf-add-stock">➕ Add</button>
+        </div>
+        <div class="pf-feedback-text hidden" id="pf-feedback"></div>
+
+        <!-- Profile Edit Panel (collapsible) -->
+        <div class="pf-profile-edit hidden" id="pf-profile-edit-panel">
+          <div class="pf-profile-edit-grid">
+            <div class="form-group">
+              <label for="pf-name">Your Name</label>
+              <input type="text" id="pf-name" class="form-control" placeholder="e.g. Harpal Singh">
+            </div>
+            <div class="form-group">
+              <label for="pf-risk">Risk Tolerance</label>
+              <select id="pf-risk" class="form-control">
+                <option value="Conservative">Conservative</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="Aggressive">Aggressive</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pf-capital">Investment Capital (₹)</label>
+              <input type="text" id="pf-capital" class="form-control" placeholder="e.g. 500000">
+            </div>
+          </div>
+          <button class="btn btn-accent" id="pf-save-profile">💾 Save Profile</button>
+        </div>
+      </div>
+
+      <!-- HOLDINGS TABLE (broker-style) -->
+      <div class="pf-section-title">
+        <h3>💼 Holdings</h3>
+        <span class="pf-section-hint">Stocks you own with quantity &gt; 0</span>
+      </div>
+      <div class="pf-table-wrapper card-glow">
+        <table class="pf-table" id="pf-holdings-table">
+          <thead>
+            <tr>
+              <th>Instrument</th>
+              <th class="num">Qty</th>
+              <th class="num">Avg. Cost</th>
+              <th class="num">LTP</th>
+              <th class="num">Invested</th>
+              <th class="num">Current Value</th>
+              <th class="num">Day's Chg%</th>
+              <th class="num">P&amp;L</th>
+              <th class="num">Net Chg%</th>
+              <th class="action">Action</th>
+            </tr>
+          </thead>
+          <tbody id="pf-holdings-body">
+            <tr class="pf-empty-row"><td colspan="10">No holdings yet. Add a stock with quantity &gt; 0 above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- WATCHLIST TABLE (broker-style) -->
+      <div class="pf-section-title">
+        <h3>⭐ Watchlist</h3>
+        <span class="pf-section-hint">Stocks you're tracking (qty = 0)</span>
+      </div>
+      <div class="pf-table-wrapper card-glow">
+        <table class="pf-table" id="pf-watchlist-table">
+          <thead>
+            <tr>
+              <th>Instrument</th>
+              <th class="num">LTP</th>
+              <th class="num">Day's Chg%</th>
+              <th class="num">52W High/Low</th>
+              <th class="action">Action</th>
+            </tr>
+          </thead>
+          <tbody id="pf-watchlist-body">
+            <tr class="pf-empty-row"><td colspan="5">Your watchlist is empty. Add a ticker with quantity 0 above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer with Persistent Disclaimer -->
+  <footer class="app-footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        <span>AI Quant Systems</span>
+      </div>
+      <p class="regulatory-disclaimer">
+        Disclaimer: This platform is a technology demonstration application displaying stock research tools and trading algorithms. The analyses generated do not constitute financial advice, stock endorsements, or investment solicitations. Past backtested strategy performance is not indicative of future market returns. All investments carry risk, and potential investors must consult a certified financial advisor before acting on any metrics shown on this platform.
+      </p>
+      <div class="footer-meta">
+        &copy; 2026 AI Quant Systems Inc. All rights reserved. &nbsp;|&nbsp;
+        <a href="#" id="footer-architecture-link" style="color:#64748b;text-decoration:underline;">About / Compliance & Architecture</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Datalist for stock autocomplete -->
+  <datalist id="india-stocks">
+    <option value="RELIANCE.NS">Reliance Industries (India)</option>
+    <option value="TCS.NS">Tata Consultancy Services (India)</option>
+    <option value="INFY.NS">Infosys (India)</option>
+    <option value="HDFCBANK">HDFC Bank Ltd. (India)</option>
+    <option value="SBIN">State Bank of India (India)</option>
+    <option value="AAPL">Apple Inc. (US)</option>
+    <option value="MSFT">Microsoft Corporation (US)</option>
+    <option value="TSLA">Tesla Inc. (US)</option>
+  </datalist>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
